@@ -1,0 +1,21 @@
+# Python / Backend
+**/venv/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.log
+.pytest_cache/
+
+# Variáveis de ambiente e segredos
+.env
+**/.env
+*.sqlite3
+
+# Node / Frontend (para quando gerar o frontend)
+**/node_modules/
+**/dist/
+.vite/
+
+# Uploads locais de teste
+veleja/backend/uploads/embarcacoes/*
+!veleja/backend/uploads/embarcacoes/.gitkeep

@@ -1,0 +1,26 @@
+# Ambiente, segredos e logs
+.env
+*.env
+!.env.example
+*.log
+
+# Python e Backend
+backend/venv/
+__pycache__/
+*.py[cod]
+*.pyc
+*$py.class
+.pytest_cache/
+
+# Uploads locais de embarcacoes (manter apenas .gitkeep)
+backend/uploads/embarcacoes/*
+!backend/uploads/embarcacoes/.gitkeep
+
+# Frontend excluido temporariamente do versionamento inicial do backend
+frontend/
+
+# IDE e Sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
