@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <rect width="640" height="360" fill="#F4EFE6"/>
+  <path d="M0 250 Q160 220 320 250 T640 250 V360 H0 Z" fill="#1F4D3A" opacity="0.15"/>
+  <path d="M0 280 Q160 255 320 280 T640 280 V360 H0 Z" fill="#1F4D3A"/>
+  <path d="M150 230 H490 L460 270 H180 Z" fill="#20352D"/>
+  <rect x="200" y="185" width="230" height="45" rx="8" fill="#1F4D3A"/>
+  <rect x="230" y="155" width="140" height="30" rx="6" fill="#C4663F"/>
+  <circle cx="235" cy="207" r="7" fill="#F4EFE6"/><circle cx="275" cy="207" r="7" fill="#F4EFE6"/><circle cx="315" cy="207" r="7" fill="#F4EFE6"/><circle cx="355" cy="207" r="7" fill="#F4EFE6"/>
+  <text x="320" y="110" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="bold" fill="#1F4D3A">N/M Estrela do Mar</text>
+</svg>

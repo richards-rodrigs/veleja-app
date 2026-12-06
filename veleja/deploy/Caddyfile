@@ -1,0 +1,14 @@
+:80 {
+    @backend path /api/* /docs /docs/* /openapi.json /uploads/*
+    handle @backend {
+        reverse_proxy 127.0.0.1:8000 {
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Forwarded-For {remote_host}
+            header_up Host {host}
+        }
+    }
+
+    handle {
+        respond "Veleja API Gateway" 200
+    }
+}

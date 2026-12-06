@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <rect width="640" height="360" fill="#F4EFE6"/>
+  <path d="M0 260 Q160 235 320 260 T640 260 V360 H0 Z" fill="#1F4D3A" opacity="0.2"/>
+  <path d="M0 284 Q160 264 320 284 T640 284 V360 H0 Z" fill="#1F4D3A"/>
+  <path d="M165 234 H475 L445 270 H195 Z" fill="#1F4D3A"/>
+  <rect x="210" y="192" width="215" height="42" rx="6" fill="#FFFFFF" stroke="#1F4D3A" stroke-width="3"/>
+  <rect x="255" y="164" width="110" height="28" rx="4" fill="#20352D"/>
+  <text x="320" y="110" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="bold" fill="#1F4D3A">Barco Rio Guamá</text>
+</svg>

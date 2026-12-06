@@ -17,10 +17,10 @@ backend/uploads/embarcacoes/*
 !backend/uploads/embarcacoes/.gitkeep
 
 # Frontend excluido temporariamente do versionamento inicial do backend
-frontend/
 
 # IDE e Sistema
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+node_modules/
