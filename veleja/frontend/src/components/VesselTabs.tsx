@@ -19,7 +19,7 @@ export function VesselTabs({ activeTab, onChange, reviewsCount }: VesselTabsProp
       className="bg-[var(--color-surface)] border-b border-[var(--color-border)] sticky top-0 z-20"
       aria-label="Seções da embarcação"
     >
-      <div className="max-w-xl mx-auto flex items-center justify-between px-1.5">
+      <div className="max-w-xl mx-auto flex items-center justify-between gap-1 px-1.5 overflow-x-auto no-scrollbar">
         {TABS.map((tab) => {
           const isActive = activeTab === tab.key;
           return (

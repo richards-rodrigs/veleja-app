@@ -38,12 +38,22 @@ export function VesselProfilePage({
 
   useEffect(() => {
     let active = true;
+    setActiveTab('sobre');
+    setModalOpen(false);
     async function load() {
-      if (!id) return;
+      const numericId = Number(id);
+      if (!id || !Number.isInteger(numericId) || numericId <= 0) {
+        if (active) {
+          setEmbarcacao(null);
+          setError('Embarcação não encontrada.');
+          setLoading(false);
+        }
+        return;
+      }
       setLoading(true);
       setError(null);
       try {
-        const data = await api.obterEmbarcacao(Number(id));
+        const data = await api.obterEmbarcacao(numericId);
         if (active) {
           setEmbarcacao(data);
         }

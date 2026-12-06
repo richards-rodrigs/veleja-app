@@ -90,6 +90,7 @@ def clear_session_cookie(response: Response) -> None:
         key=SESSION_COOKIE_NAME,
         httponly=True,
         samesite="lax",
+        secure=COOKIE_SECURE,
         path="/",
     )
 

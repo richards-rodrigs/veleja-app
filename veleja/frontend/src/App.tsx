@@ -98,6 +98,7 @@ function AppShell() {
           element={
             <TripsPage
               usuario={usuario}
+              savedLoading={savedLoading}
               isTripSaved={isTripSaved}
               onToggleSave={handleToggleSave}
             />

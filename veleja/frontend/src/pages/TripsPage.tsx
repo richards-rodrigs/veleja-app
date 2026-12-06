@@ -8,13 +8,19 @@ import type { Usuario, Viagem } from '../types/veleja';
 
 interface TripsPageProps {
   usuario: Usuario | null;
+  savedLoading: boolean;
   isTripSaved: (id: number) => boolean;
   onToggleSave: (viagem: Viagem) => Promise<void>;
 }
 
 const DESTINOS_RAPIDOS = ['Todos', 'Barcarena', 'Soure', 'Camará', 'Salvaterra'];
 
-export function TripsPage({ usuario, isTripSaved, onToggleSave }: TripsPageProps) {
+export function TripsPage({
+  usuario,
+  savedLoading,
+  isTripSaved,
+  onToggleSave,
+}: TripsPageProps) {
   const [search, setSearch] = useState('');
   const [viagens, setViagens] = useState<Viagem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -47,7 +53,7 @@ export function TripsPage({ usuario, isTripSaved, onToggleSave }: TripsPageProps
       active = false;
       clearTimeout(timer);
     };
-  }, [search, reloadTick]);
+  }, [search, reloadTick, usuario?.id]);
 
   async function handleSave(viagem: Viagem) {
     setSavingId(viagem.id);
@@ -137,7 +143,10 @@ export function TripsPage({ usuario, isTripSaved, onToggleSave }: TripsPageProps
               <TripCard
                 key={viagem.id}
                 viagem={viagem}
-                isSaved={isTripSaved(viagem.id) || viagem.salva}
+                isSaved={
+                  Boolean(usuario) &&
+                  (savedLoading ? viagem.salva : isTripSaved(viagem.id))
+                }
                 onToggleSave={handleSave}
                 saving={savingId === viagem.id}
               />

@@ -12,6 +12,17 @@ interface LoginPageProps {
   onNotify: (msg: Omit<ToastMessage, 'id'>) => void;
 }
 
+function getOAuthErrorMessage(oauthError: string | null): string | null {
+  if (!oauthError) return null;
+  if (oauthError === 'google_nao_configurado') {
+    return 'Login com Google ainda não configurado no .env do servidor.';
+  }
+  if (oauthError === 'usuario_inativo') {
+    return 'Esta conta está desativada. Entre em contato com o suporte.';
+  }
+  return 'Não foi possível concluir a autenticação com Google.';
+}
+
 export function LoginPage({ usuario, onAuthChange, onNotify }: LoginPageProps) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -23,13 +34,7 @@ export function LoginPage({ usuario, onAuthChange, onNotify }: LoginPageProps) {
   const [senha, setSenha] = useState('');
   const [perfil, setPerfil] = useState<'passageiro' | 'embarcacao'>('passageiro');
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(
-    oauthError === 'google_nao_configurado'
-      ? 'Login com Google ainda não configurado no .env do servidor.'
-      : oauthError
-        ? 'Não foi possível concluir a autenticação com Google.'
-        : null,
-  );
+  const [error, setError] = useState<string | null>(() => getOAuthErrorMessage(oauthError));
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -67,9 +72,14 @@ export function LoginPage({ usuario, onAuthChange, onNotify }: LoginPageProps) {
   }
 
   async function handleLogout() {
-    await api.logout();
-    onAuthChange(null);
-    onNotify({ type: 'info', text: 'Sessão encerrada.' });
+    try {
+      await api.logout();
+      onAuthChange(null);
+      onNotify({ type: 'info', text: 'Sessão encerrada.' });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Erro ao encerrar sessão.';
+      onNotify({ type: 'error', text: msg });
+    }
   }
 
   function fillDemo(demoEmail: string) {
@@ -240,10 +250,10 @@ export function LoginPage({ usuario, onAuthChange, onNotify }: LoginPageProps) {
                   <input
                     type="password"
                     required
-                    minLength={6}
+                    minLength={mode === 'cadastro' ? 6 : 1}
                     value={senha}
                     onChange={(e) => setSenha(e.target.value)}
-                    placeholder="Mínimo 6 caracteres"
+                    placeholder={mode === 'cadastro' ? 'Mínimo 6 caracteres' : 'Sua senha'}
                     className="w-full rounded-xl border border-[var(--color-border)] px-3.5 py-2.5 text-base"
                   />
                 </div>

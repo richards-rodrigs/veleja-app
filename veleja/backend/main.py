@@ -1,18 +1,21 @@
 import os
-from datetime import date, time
+import re
+from datetime import date, datetime, time
 from pathlib import Path
 from typing import Any, Literal, Optional
 from uuid import uuid4
 
 import psycopg
+from authlib.integrations.starlette_client import OAuthError
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from starlette.middleware.sessions import SessionMiddleware
 
 from auth import (
+    COOKIE_SECURE,
     GOOGLE_CLIENT_ID,
     GOOGLE_CLIENT_SECRET,
     GOOGLE_REDIRECT_URI,
@@ -33,7 +36,25 @@ UPLOADS_DIR = BASE_DIR / "uploads"
 VESSEL_UPLOADS_DIR = UPLOADS_DIR / "embarcacoes"
 VESSEL_UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 
-FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173").strip().rstrip("/")
+EXTRA_CORS_ORIGINS = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv("CORS_ORIGINS", "").split(",")
+    if origin.strip()
+]
+ALLOWED_ORIGINS = list(
+    dict.fromkeys(
+        origin
+        for origin in [
+            FRONTEND_URL,
+            *EXTRA_CORS_ORIGINS,
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+        ]
+        if origin
+    )
+)
+EMAIL_REGEX = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 
@@ -47,12 +68,12 @@ app.add_middleware(
     SessionMiddleware,
     secret_key=SESSION_SECRET,
     same_site="lax",
-    https_only=False,
+    https_only=COOKIE_SECURE,
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[FRONTEND_URL, "http://127.0.0.1:5173"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -86,10 +107,25 @@ class OperadorViagemRequest(BaseModel):
     vagas_totais: int = Field(gt=0)
     vagas_disponiveis: Optional[int] = Field(default=None, ge=0)
 
+    @field_validator("hora_partida", "hora_chegada_estimada")
+    @classmethod
+    def validar_hora_valida(cls, value: str) -> str:
+        fmt = "%H:%M:%S" if len(value) == 8 else "%H:%M"
+        try:
+            datetime.strptime(value, fmt)
+        except ValueError as exc:
+            raise ValueError("Horário inválido. Utilize HH:MM ou HH:MM:SS válido.") from exc
+        return value
+
 
 # ============================================================================
 # Utilitarios de formatacao e upload seguro
 # ============================================================================
+def _clean_text(value: Any, fallback: Optional[str] = "") -> str:
+    if value is None:
+        return (fallback or "").strip()
+    cleaned = str(value).strip()
+    return cleaned if cleaned else (fallback or "").strip()
 def _fmt_time(value: Any) -> str:
     if isinstance(value, time):
         return value.strftime("%H:%M")
@@ -479,7 +515,7 @@ def obter_embarcacao(
             JOIN municipios md ON md.id = pd.municipio_id
             LEFT JOIN viagens_salvas vs
                 ON vs.viagem_id = v.id AND vs.usuario_id = %s
-            WHERE v.embarcacao_id = %s
+            WHERE v.embarcacao_id = %s AND r.ativa = TRUE
             ORDER BY v.data_partida ASC, v.hora_partida ASC
             """,
             (
@@ -541,7 +577,9 @@ def cadastrar_usuario(
 ) -> dict[str, Any]:
     email_norm = payload.email.strip().lower()
     nome_norm = payload.nome.strip()
-    if "@" not in email_norm or "." not in email_norm.split("@")[-1]:
+    if len(nome_norm) < 2:
+        raise HTTPException(status_code=400, detail="Informe um nome válido.")
+    if not EMAIL_REGEX.match(email_norm):
         raise HTTPException(status_code=400, detail="Informe um e-mail válido.")
 
     with conn.cursor() as cur:
@@ -631,10 +669,16 @@ async def google_callback(
         )
 
     google_client = oauth.create_client("google")
-    token = await google_client.authorize_access_token(request)
-    userinfo = token.get("userinfo")
-    if not userinfo:
-        userinfo = await google_client.userinfo(token=token)
+    try:
+        token = await google_client.authorize_access_token(request)
+        userinfo = token.get("userinfo")
+        if not userinfo:
+            userinfo = await google_client.userinfo(token=token)
+    except OAuthError:
+        return RedirectResponse(
+            url=f"{FRONTEND_URL}/login?erro=google_autenticacao",
+            status_code=status.HTTP_302_FOUND,
+        )
 
     google_id = str(userinfo.get("sub", "")).strip()
     email = str(userinfo.get("email", "")).strip().lower()
@@ -659,6 +703,11 @@ async def google_callback(
         user = cur.fetchone()
 
         if user:
+            if not user["ativo"]:
+                return RedirectResponse(
+                    url=f"{FRONTEND_URL}/login?erro=usuario_inativo",
+                    status_code=status.HTTP_302_FOUND,
+                )
             if not user["google_id"]:
                 cur.execute(
                     "UPDATE usuarios SET google_id = %s WHERE id = %s",
@@ -982,10 +1031,13 @@ async def atualizar_embarcacao_operador(
     if upload_file is not None:
         foto_url = await _save_vessel_photo(upload_file)
 
-    nome = str(data.get("nome", vessel["nome"])).strip() or vessel["nome"]
-    tipo = str(data.get("tipo", vessel["tipo"])).strip() or vessel["tipo"]
-    nome_piloto = str(data.get("nome_piloto", vessel["nome_piloto"])).strip() or vessel["nome_piloto"]
-    descricao = str(data.get("descricao", vessel["descricao"])).strip()
+    nome = _clean_text(data.get("nome"), vessel["nome"])
+    tipo = _clean_text(data.get("tipo"), vessel["tipo"])
+    nome_piloto = _clean_text(data.get("nome_piloto"), vessel["nome_piloto"])
+    if "descricao" in data:
+        descricao = "" if data.get("descricao") is None else str(data.get("descricao")).strip()
+    else:
+        descricao = (vessel["descricao"] or "").strip()
 
     capacidade = vessel["capacidade"]
     if "capacidade" in data and str(data["capacidade"]).strip():
@@ -1050,6 +1102,9 @@ async def atualizar_embarcacao_operador(
             ),
         )
         updated = cur.fetchone()
+
+    if not updated:
+        raise HTTPException(status_code=404, detail="Embarcação não encontrada.")
 
     _sync_vessel_amenities(conn, embarcacao_id, flags)
     updated["criado_em"] = updated["criado_em"].isoformat() if updated["criado_em"] else ""

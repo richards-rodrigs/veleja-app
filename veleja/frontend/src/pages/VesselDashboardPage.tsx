@@ -117,7 +117,7 @@ export function VesselDashboardPage({ usuario, onNotify }: VesselDashboardPagePr
   useEffect(() => {
     void loadData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthorized]);
+  }, [isAuthorized, usuario?.id]);
 
   function handleSelectImage(
     e: ChangeEvent<HTMLInputElement>,

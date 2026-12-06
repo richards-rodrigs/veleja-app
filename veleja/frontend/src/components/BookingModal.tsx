@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { ArrowRight, ExternalLink, Heart, Info, MapPin, X } from 'lucide-react';
 import type { Viagem } from '../types/veleja';
 import { formatCurrencyBrl } from './BookingFooter';
@@ -19,6 +20,17 @@ export function BookingModal({
   onToggleSave,
   onClose,
 }: BookingModalProps) {
+  useEffect(() => {
+    if (!open) return;
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   return (
@@ -27,8 +39,12 @@ export function BookingModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-horarios-title"
+      onClick={onClose}
     >
-      <div className="bg-[var(--color-surface)] w-full max-w-xl rounded-t-3xl sm:rounded-2xl max-h-[85dvh] flex flex-col overflow-hidden shadow-xl">
+      <div
+        className="bg-[var(--color-surface)] w-full max-w-xl rounded-t-3xl sm:rounded-2xl max-h-[85dvh] flex flex-col overflow-hidden shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border)]">
           <div>
             <h2

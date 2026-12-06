@@ -30,7 +30,29 @@ export function resolveMediaUrl(path: string | null | undefined): string {
 }
 
 export function getGoogleLoginUrl(): string {
-  return `${API_ORIGIN || 'http://localhost:8000'}/api/v1/auth/google`;
+  return `${API_ORIGIN}/api/v1/auth/google`;
+}
+
+function extractErrorDetail(payload: unknown, status: number): string {
+  if (typeof payload === 'object' && payload !== null && 'detail' in payload) {
+    const detail = (payload as { detail: unknown }).detail;
+    if (typeof detail === 'string') {
+      return detail;
+    }
+    if (Array.isArray(detail)) {
+      const messages = detail
+        .map((item) =>
+          typeof item === 'object' && item !== null && 'msg' in item
+            ? String((item as { msg: unknown }).msg)
+            : String(item),
+        )
+        .filter(Boolean);
+      if (messages.length > 0) {
+        return messages.join('; ');
+      }
+    }
+  }
+  return `Erro na requisição (${status})`;
 }
 
 async function requestJson<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -48,15 +70,15 @@ async function requestJson<T>(path: string, options: RequestInit = {}): Promise<
   let payload: unknown = null;
   const contentType = response.headers.get('content-type') || '';
   if (contentType.includes('application/json')) {
-    payload = await response.json();
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
   }
 
   if (!response.ok) {
-    const detail =
-      typeof payload === 'object' && payload !== null && 'detail' in payload
-        ? String((payload as { detail: unknown }).detail)
-        : `Erro na requisição (${response.status})`;
-    throw new ApiError(detail, response.status);
+    throw new ApiError(extractErrorDetail(payload, response.status), response.status);
   }
 
   return payload as T;
