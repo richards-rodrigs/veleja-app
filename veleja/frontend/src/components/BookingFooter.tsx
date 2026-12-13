@@ -16,7 +16,7 @@ export function BookingFooter({ preco, onOpenModal }: BookingFooterProps) {
   const formatted = preco > 0 ? formatCurrencyBrl(preco) : 'Sob consulta';
 
   return (
-    <footer className="fixed bottom-0 inset-x-0 z-30 bg-[var(--color-surface)] border-t border-[var(--color-border)] shadow-lg px-4 pt-3 safe-area-bottom">
+    <footer className="fixed bottom-0 inset-x-0 z-30 glass-surface border-t shadow-lg px-4 pt-3 safe-area-bottom">
       <div className="max-w-xl mx-auto flex items-center justify-between gap-3">
         <div>
           <span className="block text-xs text-[var(--color-text-secondary)]">

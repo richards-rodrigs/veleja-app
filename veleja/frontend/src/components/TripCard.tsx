@@ -24,7 +24,7 @@ export function TripCard({ viagem, isSaved, onToggleSave, saving = false }: Trip
   const isSoldOut = viagem.status === 'esgotado';
 
   return (
-    <article className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border)] overflow-hidden shadow-sm">
+    <article className="glass-surface rounded-2xl border overflow-hidden shadow-sm">
       <div className="relative h-44 bg-[var(--color-sand)]">
         <img
           src={resolveMediaUrl(viagem.foto_url)}

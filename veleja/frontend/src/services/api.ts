@@ -1,8 +1,12 @@
 import type {
+  AdminEmbarcacao,
+  AdminResumo,
   EmbarcacaoDetalhe,
   EmbarcacaoPendente,
   LogAuditoria,
+  Municipio,
   OperadorEmbarcacao,
+  Porto,
   Rota,
   Usuario,
   Viagem,
@@ -93,6 +97,28 @@ export const api = {
     }
     const qs = params.toString();
     return requestJson<Viagem[]>(`/api/v1/viagens${qs ? `?${qs}` : ''}`);
+  },
+
+  listarEmbarcacoes(destino?: string): Promise<Array<{
+    id: number;
+    nome: string;
+    tipo: string;
+    capacidade: number;
+    nome_piloto: string;
+    foto_url: string | null;
+    descricao: string;
+    destaque: boolean;
+    nota_media: number;
+    total_avaliacoes: number;
+    total_viagens: number;
+    menor_preco: number;
+  }>> {
+    const params = new URLSearchParams();
+    if (destino && destino.trim()) {
+      params.set('destino', destino.trim());
+    }
+    const qs = params.toString();
+    return requestJson(`/api/v1/embarcacoes${qs ? `?${qs}` : ''}`);
   },
 
   obterEmbarcacao(id: number): Promise<EmbarcacaoDetalhe> {
@@ -194,6 +220,19 @@ export const api = {
   },
 
   // Admin
+  obterResumoAdmin(): Promise<AdminResumo> {
+    return requestJson<AdminResumo>('/api/v1/admin/resumo');
+  },
+
+  listarEmbarcacoesAdmin(status?: string): Promise<{
+    embarcacoes: AdminEmbarcacao[];
+    counts: Record<string, number>;
+    logs: LogAuditoria[];
+  }> {
+    const qs = status && status !== 'todas' ? `?status=${encodeURIComponent(status)}` : '';
+    return requestJson(`/api/v1/admin/embarcacoes${qs}`);
+  },
+
   listarPendentesAdmin(): Promise<{ pendentes: EmbarcacaoPendente[]; logs: LogAuditoria[] }> {
     return requestJson<{ pendentes: EmbarcacaoPendente[]; logs: LogAuditoria[] }>(
       '/api/v1/admin/pendentes',
@@ -209,6 +248,116 @@ export const api = {
   reprovarEmbarcacao(id: number): Promise<{ mensagem: string }> {
     return requestJson<{ mensagem: string }>(`/api/v1/admin/embarcacoes/${id}/reprovar`, {
       method: 'POST',
+    });
+  },
+
+  atualizarEmbarcacaoAdmin(
+    id: number,
+    payload: FormData | Record<string, unknown>,
+  ): Promise<{ embarcacao: AdminEmbarcacao }> {
+    return requestJson<{ embarcacao: AdminEmbarcacao }>(`/api/v1/admin/embarcacoes/${id}`, {
+      method: 'PUT',
+      body: payload instanceof FormData ? payload : JSON.stringify(payload),
+    });
+  },
+
+  criarViagemAdmin(payload: {
+    embarcacao_id: number;
+    rota_id: number;
+    data_partida: string;
+    hora_partida: string;
+    hora_chegada_estimada: string;
+    preco_informativo: number;
+    vagas_totais: number;
+    vagas_disponiveis?: number;
+  }): Promise<{ viagem: unknown }> {
+    return requestJson<{ viagem: unknown }>('/api/v1/admin/viagens', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  listarMunicipiosAdmin(): Promise<Municipio[]> {
+    return requestJson<Municipio[]>('/api/v1/admin/municipios');
+  },
+
+  criarMunicipioAdmin(payload: Omit<Municipio, 'id'>): Promise<{ municipio: Municipio }> {
+    return requestJson<{ municipio: Municipio }>('/api/v1/admin/municipios', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  atualizarMunicipioAdmin(
+    id: number,
+    payload: Omit<Municipio, 'id'>,
+  ): Promise<{ municipio: Municipio }> {
+    return requestJson<{ municipio: Municipio }>(`/api/v1/admin/municipios/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  listarPortosAdmin(municipioId?: number): Promise<Porto[]> {
+    const qs = municipioId ? `?municipio_id=${municipioId}` : '';
+    return requestJson<Porto[]>(`/api/v1/admin/portos${qs}`);
+  },
+
+  criarPortoAdmin(payload: Omit<Porto, 'id' | 'municipio_nome' | 'municipio_uf'>): Promise<{ porto: Porto }> {
+    return requestJson<{ porto: Porto }>('/api/v1/admin/portos', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  atualizarPortoAdmin(
+    id: number,
+    payload: Omit<Porto, 'id' | 'municipio_nome' | 'municipio_uf'>,
+  ): Promise<{ porto: Porto }> {
+    return requestJson<{ porto: Porto }>(`/api/v1/admin/portos/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  vincularEmbarcacaoPorto(portoId: number, embarcacaoId: number): Promise<{ mensagem: string }> {
+    return requestJson<{ mensagem: string }>(`/api/v1/admin/portos/${portoId}/embarcacoes`, {
+      method: 'POST',
+      body: JSON.stringify({ embarcacao_id: embarcacaoId }),
+    });
+  },
+
+  desvincularEmbarcacaoPorto(portoId: number, embarcacaoId: number): Promise<{ mensagem: string }> {
+    return requestJson<{ mensagem: string }>(
+      `/api/v1/admin/portos/${portoId}/embarcacoes/${embarcacaoId}`,
+      { method: 'DELETE' },
+    );
+  },
+
+  criarRotaAdmin(payload: {
+    porto_origem_id: number;
+    porto_destino_id: number;
+    duracao_min: number;
+    ativa: boolean;
+  }): Promise<{ rota: Rota & { ativa: boolean }; mensagem: string }> {
+    return requestJson('/api/v1/admin/rotas', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  atualizarRotaAdmin(
+    id: number,
+    payload: {
+      porto_origem_id: number;
+      porto_destino_id: number;
+      duracao_min: number;
+      ativa: boolean;
+    },
+  ): Promise<{ rota: Rota & { ativa: boolean }; mensagem: string }> {
+    return requestJson(`/api/v1/admin/rotas/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
     });
   },
 };

@@ -50,7 +50,7 @@ export function BottomNavigation({ usuario, savedCount }: BottomNavigationProps)
 
   return (
     <nav
-      className="fixed bottom-0 inset-x-0 z-30 bg-[var(--color-surface)] border-t border-[var(--color-border)] px-2 pt-1.5 safe-area-bottom"
+      className="fixed bottom-0 inset-x-0 z-30 glass-surface border-t px-2 pt-1.5 safe-area-bottom shadow-sm"
       aria-label="Navegação principal"
     >
       <div className="max-w-xl mx-auto grid grid-cols-3 gap-1">

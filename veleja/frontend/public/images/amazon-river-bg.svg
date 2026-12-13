@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E4B5A" />
+      <stop offset="42%" stop-color="#3C7A89" />
+      <stop offset="72%" stop-color="#C98A63" />
+      <stop offset="100%" stop-color="#E7C9A9" />
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9EB7B8" />
+      <stop offset="35%" stop-color="#2A6F8F" />
+      <stop offset="100%" stop-color="#143B32" />
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="68%" cy="48%" r="28%">
+      <stop offset="0%" stop-color="#FFF2D6" stop-opacity="0.85" />
+      <stop offset="45%" stop-color="#E6A57E" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#E6A57E" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="1600" height="520" fill="url(#sky)" />
+  <rect width="1600" height="520" fill="url(#sunGlow)" />
+
+  <!-- Distant Amazonian horizon -->
+  <path d="M0,455 Q220,425 460,445 T940,435 T1360,445 L1600,430 L1600,520 L0,520 Z" fill="#1F4D3A" opacity="0.55" />
+  <path d="M0,475 Q180,448 390,468 T820,458 T1260,468 L1600,455 L1600,520 L0,520 Z" fill="#183D2E" opacity="0.85" />
+
+  <!-- River -->
+  <rect y="505" width="1600" height="395" fill="url(#water)" />
+  <ellipse cx="1088" cy="560" rx="220" ry="26" fill="#F6D5B0" opacity="0.28" />
+  <ellipse cx="1088" cy="610" rx="140" ry="14" fill="#F6D5B0" opacity="0.2" />
+
+  <!-- Foreground riverbank foliage silhouette -->
+  <path d="M0,740 Q160,670 360,720 T760,750 T1180,730 L1600,760 L1600,900 L0,900 Z" fill="#123024" opacity="0.65" />
+</svg>

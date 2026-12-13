@@ -139,3 +139,86 @@ export interface LogAuditoria {
   criado_em: string;
   admin_nome: string;
 }
+
+export interface AdminOperadorResumo {
+  id: number;
+  nome: string;
+  email: string;
+  ativo: boolean;
+  total_embarcacoes: number;
+}
+
+export interface AdminViagemResumo {
+  id: number;
+  embarcacao_id: number;
+  embarcacao_nome: string;
+  origem_municipio: string;
+  destino_municipio: string;
+  data_partida: string;
+  hora_partida: string;
+  hora_chegada_estimada: string;
+  preco_informativo: number;
+  vagas_disponiveis: number;
+  vagas_totais: number;
+  status: TripStatus;
+}
+
+export interface AdminResumo {
+  totais: {
+    operadores: number;
+    embarcacoes_aprovadas: number;
+    embarcacoes_pendentes: number;
+    rotas_ativas: number;
+    viagens_ativas: number;
+  };
+  operadores: AdminOperadorResumo[];
+  rotas: (Rota & { ativa: boolean })[];
+  viagens?: AdminViagemResumo[];
+}
+
+export interface AdminEmbarcacao extends Omit<OperadorEmbarcacao, 'viagens'> {
+  operador_nome: string;
+  operador_email: string;
+  total_viagens: number;
+  motivo_moderacao?: string;
+  destaque?: boolean;
+}
+
+export interface Municipio {
+  id: number;
+  nome: string;
+  uf: string;
+  regiao_integracao: string;
+  descricao: string;
+  latitude: number | null;
+  longitude: number | null;
+  imagem_url: string | null;
+  ativo: boolean;
+}
+
+export interface PortoEmbarcacaoResumo {
+  id: number;
+  nome: string;
+  tipo: string;
+  capacidade: number;
+  status_aprovacao: ApprovalStatus;
+  operador_nome: string;
+}
+
+export interface Porto {
+  id: number;
+  municipio_id: number;
+  municipio_nome?: string;
+  municipio_uf?: string;
+  nome: string;
+  endereco: string;
+  ponto_embarque: string;
+  observacoes_estrutura: string;
+  mapa_url: string | null;
+  tem_cobertura: boolean;
+  tem_acessibilidade: boolean;
+  tem_bilheteria: boolean;
+  ativo: boolean;
+  total_embarcacoes?: number;
+  embarcacoes?: PortoEmbarcacaoResumo[];
+}

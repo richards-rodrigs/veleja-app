@@ -55,6 +55,47 @@ class VelejaApiIntegrationTests(unittest.TestCase):
         viagens = self.client.get("/api/v1/viagens")
         self.assertEqual(viagens.status_code, 200)
         viagens_data = viagens.json()
+        if len(viagens_data) == 0:
+            # Garante fixture deterministica caso viagens do seed estejam no passado
+            barcarena_route = next(
+                (r for r in rotas_data if "barcarena" in r["municipio_destino"].lower()),
+                rotas_data[0],
+            )
+            with database.db_connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "SELECT id FROM usuarios WHERE perfil = 'embarcacao' ORDER BY id ASC LIMIT 1"
+                    )
+                    op = cur.fetchone()
+                    self.assertIsNotNone(op)
+                    cur.execute(
+                        """
+                        INSERT INTO embarcacoes (
+                            usuario_id, nome, tipo, capacidade, nome_piloto,
+                            foto_url, descricao, status_aprovacao
+                        )
+                        VALUES (%s, 'Barco Fixture QA', 'Lancha rápida', 50, 'Comandante QA',
+                                '/uploads/embarcacoes/estrela-do-mar.svg', 'Fixture QA', 'aprovada')
+                        RETURNING id
+                        """,
+                        (op["id"],),
+                    )
+                    vessel_id = cur.fetchone()["id"]
+                    self.created_vessel_ids.append(vessel_id)
+                    cur.execute(
+                        """
+                        INSERT INTO viagens (
+                            embarcacao_id, rota_id, data_partida, hora_partida,
+                            hora_chegada_estimada, preco_informativo,
+                            vagas_totais, vagas_disponiveis, status
+                        )
+                        VALUES (%s, %s, CURRENT_DATE + INTERVAL '1 day', '08:30:00', '09:15:00', 25.00, 50, 25, 'disponivel')
+                        """,
+                        (vessel_id, barcarena_route["id"]),
+                    )
+            viagens = self.client.get("/api/v1/viagens")
+            self.assertEqual(viagens.status_code, 200)
+            viagens_data = viagens.json()
         self.assertGreater(len(viagens_data), 0)
 
         barcarena = self.client.get("/api/v1/viagens", params={"destino": "Barcarena"})

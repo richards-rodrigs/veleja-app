@@ -11,7 +11,7 @@ interface AppHeaderProps {
 
 export function AppHeader({ usuario, subtitle, children }: AppHeaderProps) {
   return (
-    <header className="bg-[var(--color-forest)] text-white px-4 pt-4 pb-5 shadow-sm">
+    <header className="bg-[#1F4D3A]/88 backdrop-blur-md text-white px-4 pt-4 pb-5 shadow-sm border-b border-white/15">
       <div className="max-w-xl mx-auto">
         <div className="flex items-center justify-between gap-3">
           <Link
