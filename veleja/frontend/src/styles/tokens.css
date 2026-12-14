@@ -1,9 +1,9 @@
 @import './admin.css';
 
-/* Tailwind/PostCSS at-rules are validated only after the build pipeline processes this file. */
-/* stylelint-disable at-rule-no-unknown */
 @tailwind base;
+/* stylelint-disable-next-line at-rule-no-unknown */
 @tailwind components;
+/* stylelint-disable-next-line at-rule-no-unknown */
 @tailwind utilities;
 /* stylelint-enable at-rule-no-unknown */
 
@@ -11,23 +11,23 @@
   --color-forest: #1F4D3A;
   --color-water: #2A6F8F;
   --color-terracotta: #C4663F;
-  --color-sand: rgba(244, 239, 230, 0.55);
-  --color-surface: rgba(255, 255, 255, 0.78);
-  --color-text-primary: #20352D;
-  --color-text-secondary: #58655E;
-  --color-border: rgba(255, 255, 255, 0.55);
+  --color-sand: #07070700;
+  --color-surface: rgba(251, 251, 251, 0.731);
+  --color-text-primary: #060606; 
+  --color-text-secondary: #090924;
+  --color-border: rgba(247, 235, 235, 0.918);
 
   /* Tema atmosferico fluvial & glassmorphism (ajuste aqui opacidade, blur ou foto) */
-  --bg-landscape-image: url('/images/amazon-river-bg.svg');
+  --bg-landscape-image: url('/images/veleja_noite.jpeg');
   --bg-overlay: linear-gradient(
     180deg,
-    rgba(244, 239, 230, 0.72) 0%,
-    rgba(235, 243, 240, 0.65) 50%,
-    rgba(244, 239, 230, 0.78) 100%
+    rgba(104, 104, 104, 0.876) 0%,
+    rgba(235, 243, 240, 0.499) 50%,
+    rgba(244, 239, 230, 0) 100%
   );
-  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-bg: rgba(255, 255, 255, 0.443);
   --glass-blur: 14px;
-  --glass-border: rgba(255, 255, 255, 0.58);
+  --glass-border: rgba(255, 255, 255, 0);
 
   --radius-card: 16px;
   --radius-pill: 9999px;
@@ -40,7 +40,7 @@ body {
   padding: 0;
   min-height: 100dvh;
   overflow-x: clip;
-  background-color: #E7EFEA;
+  background-color: #a0a0a039;
   background-image: var(--bg-overlay), var(--bg-landscape-image);
   background-size: cover;
   background-position: center;
